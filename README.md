@@ -1,4 +1,4 @@
-**Global AI Security & Safety Ontology (December 2026)**
+**UK AI Security & Safety Ontology (December 2026)**
 
 An interactive, single-file web application mapping the December 2026 Global AI Security and Safety Governance Landscape. It visualizes 16 major frameworks, statutes, standards, and technical tools across 4 ontological tiers, 7 convergent global themes, and 30 typed semantic relationships.
 
