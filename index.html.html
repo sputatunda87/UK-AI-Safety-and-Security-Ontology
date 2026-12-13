@@ -1,0 +1,2373 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global AI Security &amp; Safety Ontology (December 2026)</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & THEMING (Dark Slate/Indigo Default + Crisp Light Mode)
+       ========================================================================== */
+    :root {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-2: #1e293b;
+      --bg-glass: rgba(17, 24, 39, 0.86);
+      --bg-lane-a: rgba(168, 85, 247, 0.06);
+      --bg-lane-b: rgba(245, 158, 11, 0.06);
+      --bg-lane-c: rgba(59, 130, 246, 0.06);
+      --bg-lane-d: rgba(16, 185, 129, 0.06);
+      --border-subtle: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-indigo: #6366f1;
+      --accent-indigo-soft: rgba(99, 102, 241, 0.16);
+
+      /* Relationship Colors */
+      --rel-op: #3b82f6;
+      --rel-inf: #a855f7;
+      --rel-align: #14b8a6;
+      --rel-mand: #f59e0b;
+      --rel-ver: #10b981;
+
+      /* Layer Accents */
+      --layer-normative: #a855f7;
+      --layer-legal: #f59e0b;
+      --layer-standards: #3b82f6;
+      --layer-tools: #10b981;
+
+      /* Heatmap Intensities */
+      --heat-0: rgba(148, 163, 184, 0.07);
+      --heat-1: rgba(99, 102, 241, 0.22);
+      --heat-2: rgba(59, 130, 246, 0.45);
+      --heat-3: rgba(16, 185, 129, 0.72);
+
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.45);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg-app: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-2: #f8fafc;
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --bg-lane-a: rgba(168, 85, 247, 0.05);
+      --bg-lane-b: rgba(245, 158, 11, 0.05);
+      --bg-lane-c: rgba(59, 130, 246, 0.05);
+      --bg-lane-d: rgba(16, 185, 129, 0.05);
+      --border-subtle: rgba(15, 23, 42, 0.10);
+      --border-strong: rgba(15, 23, 42, 0.22);
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-indigo: #4f46e5;
+      --accent-indigo-soft: rgba(79, 70, 229, 0.12);
+
+      --heat-0: rgba(15, 23, 42, 0.04);
+      --heat-1: rgba(99, 102, 241, 0.18);
+      --heat-2: rgba(59, 130, 246, 0.42);
+      --heat-3: rgba(16, 185, 129, 0.72);
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* ==========================================================================
+       TOP NAVIGATION BAR
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.75rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #14b8a6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-sm);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-text span {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      background: var(--bg-surface-2);
+      padding: 0.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 0.45rem 0.85rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: var(--accent-indigo-soft);
+    }
+
+    .nav-tab.active {
+      background: var(--accent-indigo);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .btn-action {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      padding: 0.45rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn-action:hover {
+      border-color: var(--accent-indigo);
+      background: var(--accent-indigo-soft);
+    }
+
+    /* ==========================================================================
+       MAIN VIEW CONTAINERS
+       ========================================================================== */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem 2rem;
+    }
+
+    .view-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .view-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       VIEW 1: ONTOLOGY EXPLORER
+       ========================================================================== */
+    .controls-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.6rem;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .filter-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-right: 0.25rem;
+    }
+
+    .search-input {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+      min-width: 220px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-indigo);
+    }
+
+    .pill {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      color: var(--text-secondary);
+      padding: 0.3rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: all 0.18s ease;
+    }
+
+    .pill:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pill.active {
+      background: var(--accent-indigo);
+      border-color: var(--accent-indigo);
+      color: #ffffff;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .explorer-layout {
+      display: grid;
+      grid-template-columns: 1fr 370px;
+      gap: 1rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1120px) {
+      .explorer-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .canvas-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+      position: relative;
+    }
+
+    .canvas-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      gap: 0.5rem;
+    }
+
+    .legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.85rem;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .legend-line {
+      width: 18px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .legend-line.dashed {
+      background: repeating-linear-gradient(90deg, var(--rel-align) 0 4px, transparent 4px 7px);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .svg-viewport {
+      width: 100%;
+      overflow: auto;
+      position: relative;
+      background: var(--bg-surface);
+      min-height: 620px;
+    }
+
+    #ontology-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: transform 0.2s ease;
+      transform-origin: top left;
+    }
+
+    /* SVG Interactive Styling */
+    .onto-node {
+      cursor: pointer;
+      transition: opacity 0.2s ease;
+    }
+
+    .onto-node rect.node-box {
+      transition: stroke-width 0.18s ease, filter 0.18s ease;
+    }
+
+    .onto-node:hover rect.node-box {
+      filter: brightness(1.12);
+    }
+
+    .onto-node.selected rect.node-box {
+      stroke-width: 3px;
+      filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.55));
+    }
+
+    .onto-node.dimmed {
+      opacity: 0.18;
+    }
+
+    .onto-edge {
+      cursor: pointer;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .onto-edge.dimmed {
+      opacity: 0.08;
+    }
+
+    .onto-edge.highlighted {
+      opacity: 1;
+      stroke-width: 3px;
+    }
+
+    .edge-tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.75rem;
+      max-width: 300px;
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-lg);
+      display: none;
+    }
+
+    /* Inspector Drawer */
+    .inspector-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-md);
+      position: sticky;
+      top: 4.5rem;
+      max-height: calc(100vh - 5.5rem);
+      overflow-y: auto;
+    }
+
+    .inspector-empty {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .inspector-empty h3 {
+      color: var(--text-primary);
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .inspector-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 0.5rem;
+    }
+
+    .inspector-summary {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+    }
+
+    .inspector-section {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .inspector-section h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .conn-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .conn-item {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.65rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .conn-item:hover {
+      border-color: var(--accent-indigo);
+      transform: translateX(2px);
+    }
+
+    .conn-type {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: inline-block;
+      margin-bottom: 0.15rem;
+    }
+
+    .conn-target {
+      font-weight: 600;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .conn-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    /* ==========================================================================
+       VIEW 2: 7 CORE THEMES
+       ========================================================================== */
+    .section-header {
+      margin-bottom: 1.25rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .section-header p {
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+      margin-top: 0.25rem;
+    }
+
+    .themes-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .theme-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .theme-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+
+    .theme-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .theme-id-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      color: #fff;
+    }
+
+    .theme-coverage {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: var(--bg-surface-2);
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .theme-card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .theme-card p.theme-pattern {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .region-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+      margin-top: 0.25rem;
+    }
+
+    .region-box {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.6rem;
+      font-size: 0.76rem;
+    }
+
+    .region-box strong {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-indigo);
+      margin-bottom: 0.15rem;
+    }
+
+    .btn-primary {
+      margin-top: auto;
+      border: none;
+      background: var(--accent-indigo);
+      color: #ffffff;
+      padding: 0.55rem 0.9rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: filter 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.1);
+    }
+
+    /* ==========================================================================
+       VIEW 3: CROSSWALK MATRIX
+       ========================================================================== */
+    .matrix-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      margin-bottom: 1rem;
+      background: var(--bg-surface);
+      padding: 0.85rem 1rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .select-input {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.75rem;
+      font-size: 0.84rem;
+      outline: none;
+    }
+
+    .matrix-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      overflow-x: auto;
+      box-shadow: var(--shadow-md);
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 900px;
+      font-size: 0.82rem;
+    }
+
+    .matrix-table th, .matrix-table td {
+      border: 1px solid var(--border-subtle);
+      padding: 0.65rem 0.7rem;
+      text-align: left;
+    }
+
+    .matrix-table th {
+      background: var(--bg-surface-2);
+      font-weight: 700;
+      font-size: 0.76rem;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .matrix-table th.theme-col {
+      text-align: center;
+      width: 105px;
+    }
+
+    .matrix-cell {
+      text-align: center !important;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.75rem;
+      transition: transform 0.15s ease, outline 0.15s ease;
+    }
+
+    .matrix-cell:hover {
+      outline: 2px solid var(--accent-indigo);
+      outline-offset: -2px;
+    }
+
+    .heat-0 { background: var(--heat-0); color: var(--text-muted); }
+    .heat-1 { background: var(--heat-1); color: var(--text-primary); }
+    .heat-2 { background: var(--heat-2); color: #ffffff; }
+    .heat-3 { background: var(--heat-3); color: #ffffff; }
+
+    .matrix-detail-bar {
+      margin-top: 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-indigo);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .matrix-legend-explainer {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+    }
+
+    .matrix-legend-item {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.7rem;
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .matrix-legend-item-head {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      margin-bottom: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .matrix-cell-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    .tier-bullet-list {
+      margin: 0.45rem 0 0 1.15rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .tier-bullet-list li {
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       VIEW 4: GUIDED PRESENTATION
+       ========================================================================== */
+    .deck-shell {
+      max-width: 1040px;
+      margin: 0 auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 580px;
+    }
+
+    .slide-stage {
+      flex: 1;
+      padding: 2.25rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    @media (max-width: 720px) {
+      .slide-stage {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+
+    .slide-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-indigo);
+      margin-bottom: 0.5rem;
+    }
+
+    .slide-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .slide-lead {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      margin-bottom: 1.5rem;
+      max-width: 820px;
+    }
+
+    .slide-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .slide-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+
+    .stat-card {
+      background: var(--bg-surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+    }
+
+    .stat-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent-indigo);
+      line-height: 1.1;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .deck-footer {
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-surface-2);
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .slide-dots {
+      display: flex;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .slide-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--border-strong);
+      border: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .slide-dot.active {
+      width: 26px;
+      border-radius: 999px;
+      background: var(--accent-indigo);
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--accent-indigo);
+      color: #ffffff;
+      padding: 0.7rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">AI</div>
+      <div class="brand-text">
+        <h1>Global AI Security &amp; Safety Ontology</h1>
+        <span>December 2026 Governance Landscape &bull; 16 Entities &bull; 7 Themes</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Primary Views">
+      <button class="nav-tab active" data-view="explorer">Ontology Explorer</button>
+      <button class="nav-tab" data-view="themes">7 Core Themes</button>
+      <button class="nav-tab" data-view="matrix">Crosswalk Matrix</button>
+      <button class="nav-tab" data-view="presentation">Guided Presentation</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button class="btn-action" id="btn-theme" title="Toggle Dark/Light Mode">☀️ Light</button>
+      <button class="btn-action" id="btn-export" title="Export Ontology as JSON">⬇ Export JSON</button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- ======================================================================
+         VIEW 1: ONTOLOGY EXPLORER
+         ====================================================================== -->
+    <section id="view-explorer" class="view-section active">
+      <div class="controls-panel">
+        <div class="controls-row">
+          <div class="filter-group">
+            <input type="text" id="search-box" class="search-input" placeholder="Search frameworks, laws, tools..." />
+            <span class="filter-label" style="margin-left:0.5rem;">Relationships:</span>
+            <button class="pill active" data-rel="ALL">All Links</button>
+            <button class="pill" data-rel="OPERATIONALIZES"><span class="pill-dot" style="background:var(--rel-op)"></span>Operationalizes</button>
+            <button class="pill" data-rel="INFORMS"><span class="pill-dot" style="background:var(--rel-inf)"></span>Informs</button>
+            <button class="pill" data-rel="ALIGNS_WITH"><span class="pill-dot" style="background:var(--rel-align)"></span>Aligns With</button>
+            <button class="pill" data-rel="MANDATES_OR_PROPOSES"><span class="pill-dot" style="background:var(--rel-mand)"></span>Mandates/Proposes</button>
+            <button class="pill" data-rel="VERIFIES_TESTS"><span class="pill-dot" style="background:var(--rel-ver)"></span>Verifies/Tests</button>
+          </div>
+          <div class="filter-group">
+            <label class="toggle-wrap">
+              <input type="checkbox" id="toggle-hubs" />
+              Show Theme Hubs
+            </label>
+            <button class="btn-action" id="btn-reset-graph">Reset View</button>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <div class="filter-group" id="theme-filter-pills">
+            <span class="filter-label">Theme Spotlight:</span>
+            <button class="pill active" data-theme-filter="ALL">All Themes</button>
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+
+      <div class="explorer-layout">
+        <!-- SVG CANVAS -->
+        <div class="canvas-card">
+          <div class="canvas-toolbar">
+            <div class="legend-bar">
+              <span class="legend-item"><span class="legend-line" style="background:var(--rel-op)"></span>Operationalizes</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--rel-inf)"></span>Informs</span>
+              <span class="legend-item"><span class="legend-line dashed"></span>Aligns With</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--rel-mand)"></span>Mandates / Proposes</span>
+              <span class="legend-item"><span class="legend-line" style="background:var(--rel-ver)"></span>Verifies / Tests</span>
+            </div>
+            <div class="zoom-controls">
+              <button class="btn-action" id="zoom-out">−</button>
+              <button class="btn-action" id="zoom-reset">100%</button>
+              <button class="btn-action" id="zoom-in">+</button>
+            </div>
+          </div>
+          <div class="svg-viewport" id="svg-viewport">
+            <svg id="ontology-svg" viewBox="0 0 1200 780" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+        </div>
+
+        <!-- INSPECTOR DRAWER -->
+        <aside class="inspector-card" id="inspector-drawer">
+          <div class="inspector-empty">
+            <h3>Interactive Ontology Inspector</h3>
+            <p style="font-size:0.85rem; margin-bottom:1rem;">Click any framework, law, or tool node on the left to inspect its 2026 provisions, covered themes, and semantic relationships.</p>
+            <p style="font-size:0.78rem;">Tip: Hover over any connecting arrow to read the relationship description, or use the Theme Spotlight pills above.</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 2: 7 CORE THEMES
+         ====================================================================== -->
+    <section id="view-themes" class="view-section">
+      <div class="section-header">
+        <h2>The 7 Convergent Global Themes (December 2026)</h2>
+        <p>Across binding statutes, national safety institutes, and technical threat taxonomies, global AI governance has converged around seven universal ontological hubs.</p>
+      </div>
+      <div class="themes-grid" id="themes-grid">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 3: CROSSWALK MATRIX
+         ====================================================================== -->
+    <section id="view-matrix" class="view-section">
+      <div class="section-header">
+        <h2>Framework &times; Theme Crosswalk Matrix</h2>
+        <p>Click any cell to inspect exactly how a specific law, standard, or tool operationalizes that governance theme.</p>
+      </div>
+
+      <div class="matrix-controls">
+        <span class="filter-label">Filter Binding Status:</span>
+        <select id="matrix-filter-binding" class="select-input">
+          <option value="ALL">All Statuses</option>
+          <option value="Binding">Binding Law / Treaty</option>
+          <option value="Pending">Pending Legislation</option>
+          <option value="Voluntary">Voluntary / Standards / Tools</option>
+        </select>
+
+        <span class="filter-label" style="margin-left:0.5rem;">Filter Ontological Layer:</span>
+        <select id="matrix-filter-layer" class="select-input">
+          <option value="ALL">All 4 Layers</option>
+          <option value="normative">Tier A: Normative &amp; Scientific Anchors</option>
+          <option value="legal">Tier B: Binding Laws &amp; Treaties</option>
+          <option value="standards">Tier C: Governance &amp; Technical Standards</option>
+          <option value="tools">Tier D: Operational Tools &amp; Taxonomies</option>
+        </select>
+
+        <div style="margin-left:auto; display:flex; gap:0.6rem; font-size:0.75rem; align-items:center;">
+          <span class="badge heat-3">Core Mandate</span>
+          <span class="badge heat-2">Explicit Control</span>
+          <span class="badge heat-1">High-Level</span>
+          <span class="badge heat-0">Indirect / None</span>
+        </div>
+      </div>
+
+      <div class="matrix-legend-explainer" aria-label="Crosswalk Intensity Definitions">
+        <div class="matrix-legend-item">
+          <div class="matrix-legend-item-head">
+            <span class="badge heat-3">Core Mandate</span>
+            <span class="matrix-cell-tag">Cell: Core</span>
+          </div>
+          Primary statutory obligation, binding requirement, or central technical focus of the framework/tool for this theme.
+        </div>
+        <div class="matrix-legend-item">
+          <div class="matrix-legend-item-head">
+            <span class="badge heat-2">Explicit Control</span>
+            <span class="matrix-cell-tag">Cell: Control</span>
+          </div>
+          Concrete technical controls, formal processes, or actionable guidance addressing this theme alongside other priorities.
+        </div>
+        <div class="matrix-legend-item">
+          <div class="matrix-legend-item-head">
+            <span class="badge heat-1">High-Level</span>
+            <span class="matrix-cell-tag">Cell: Align</span>
+          </div>
+          Broad principle, strategic alignment, or aspirational reference without prescriptive implementation controls.
+        </div>
+        <div class="matrix-legend-item">
+          <div class="matrix-legend-item-head">
+            <span class="badge heat-0">Indirect / None</span>
+            <span class="matrix-cell-tag">Cell: —</span>
+          </div>
+          Not directly addressed, outside the framework's primary scope, or only tangentially affected.
+        </div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table class="matrix-table" id="matrix-table">
+          <!-- Populated dynamically -->
+        </table>
+      </div>
+
+      <div class="matrix-detail-bar" id="matrix-detail-bar">
+        <strong>Cell Inspector:</strong> Click any heatmap cell above to view the specific 2026 provision or technical control mapping.
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         VIEW 4: GUIDED PRESENTATION
+         ====================================================================== -->
+    <section id="view-presentation" class="view-section">
+      <div class="deck-shell">
+        <div class="slide-stage" id="slide-stage">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="deck-footer">
+          <button class="btn-action" id="slide-prev">← Previous</button>
+          <div class="slide-dots" id="slide-dots"></div>
+          <div style="display:flex; align-items:center; gap:0.75rem;">
+            <span id="slide-counter" style="font-size:0.8rem; color:var(--text-muted); font-weight:600;">1 / 6</span>
+            <button class="btn-action" id="slide-next">Next →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FLOATING EDGE TOOLTIP & TOAST -->
+  <div class="edge-tooltip" id="edge-tooltip"></div>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ==========================================================================
+       1. ONTOLOGY DATA MODEL (DECEMBER 2026)
+       ========================================================================== */
+    const LAYERS = [
+      { id: 'normative', label: 'Tier A: Normative & Scientific Anchors', color: '#a855f7', bgVar: 'var(--bg-lane-a)', y: 20, h: 165 },
+      { id: 'legal',     label: 'Tier B: Binding Laws & Treaties',         color: '#f59e0b', bgVar: 'var(--bg-lane-b)', y: 205, h: 165 },
+      { id: 'standards', label: 'Tier C: Governance & Technical Standards', color: '#3b82f6', bgVar: 'var(--bg-lane-c)', y: 390, h: 175 },
+      { id: 'tools',     label: 'Tier D: Operational Tools & Taxonomies',  color: '#10b981', bgVar: 'var(--bg-lane-d)', y: 585, h: 170 }
+    ];
+
+    const REL_META = {
+      OPERATIONALIZES:      { label: 'Operationalizes',      color: '#3b82f6', dashed: false },
+      INFORMS:              { label: 'Informs',              color: '#a855f7', dashed: false },
+      ALIGNS_WITH:          { label: 'Aligns With',          color: '#14b8a6', dashed: true  },
+      MANDATES_OR_PROPOSES: { label: 'Mandates / Proposes',  color: '#f59e0b', dashed: false },
+      VERIFIES_TESTS:       { label: 'Verifies / Tests',     color: '#10b981', dashed: false }
+    };
+
+    const THEMES = [
+      {
+        id: 'T1',
+        short: 'Risk-Tiered & Lifecycle',
+        title: 'Risk-Tiered & Lifecycle Governance',
+        color: '#6366f1',
+        pattern: 'Proportional obligations scaled by model capability, compute threshold, or deployment domain across design, training, deployment, and post-market monitoring.',
+        regions: {
+          'EU': 'EU AI Act risk tiers (prohibited, high-risk, GPAI systemic risk) + AI Omnibus deadlines.',
+          'US': 'NIST AI RMF 1.0 lifecycle (Govern/Map/Measure/Manage) + IR 8605 overlays.',
+          'UK': 'AISI pre-activity risk documentation before major training runs or internal releases.',
+          'China': 'TC260 3.0 130-page risk-to-control taxonomy across inherent, application, and societal risks.',
+          'APAC': 'South Korea high-impact AI assessments; Japan pro-innovation Business Guidelines v1.2.',
+          'Global': 'ISO/IEC 42001 auditable AI Management System (AIMS) lifecycle controls.'
+        }
+      },
+      {
+        id: 'T2',
+        short: 'Frontier & Agentic Security',
+        title: 'Frontier & Agentic AI Security Controls',
+        color: '#3b82f6',
+        pattern: 'Dedicated defenses against autonomous agent hijacking, MCP/tool-call abuse, memory poisoning, cyber-offense uplift, and CBRN frontier risks.',
+        regions: {
+          'EU': 'GPAI systemic-risk cybersecurity requirements & ENISA technical blueprints.',
+          'US': 'CAISI national-security evals, CISA agent attribution bills, and NIST 2027 agentic overlays.',
+          'UK': 'AISI Inspect sandboxed cyber/agent evals & £130M UK National Cyber Action Plan.',
+          'China': 'TC260 3.0 Agent Appendix: unique agent IDs, least privilege, abnormal tool-call blocking.',
+          'APAC': 'Japan Business Guidelines v1.2 agent permissions; Singapore Moonshot red-teaming.',
+          'Global': 'MITRE ATLAS (139 agentic techniques) & OWASP Top 10 for Agentic Applications (2026).'
+        }
+      },
+      {
+        id: 'T3',
+        short: 'Human Oversight & Kill Switches',
+        title: 'Human Oversight, Accountability & Kill Switches',
+        color: '#f59e0b',
+        pattern: 'Preserving ultimate human authority, named senior executive ownership, and technical shutdown ("kill switch") mechanisms for autonomous systems.',
+        regions: {
+          'EU': 'Mandatory human oversight for Annex III high-risk systems and systemic-risk incident response.',
+          'US': 'MONITOR Act (S. 5856) proposes Commerce kill-switch authorities and embedded monitoring.',
+          'UK': 'AISI Dec 2026 named senior owner accountability; Dumfries House "ultimate human accountability".',
+          'China': 'TC260 3.0 mandates pre-documented kill-switch sequences and embodied safety overrides.',
+          'APAC': 'South Korea AI Basic Act requires human oversight and output explanations for high-impact AI.',
+          'Global': 'ISO/IEC 42001 governance roles & International AI Safety Report "if-then" commitments.'
+        }
+      },
+      {
+        id: 'T4',
+        short: 'Verification & Red-Teaming',
+        title: 'Independent Verification, Red-Teaming & Tamper-Evident Audits',
+        color: '#10b981',
+        pattern: 'Shifting from self-attestation to reproducible, sandboxed third-party evaluations, tamper-evident logs, and accredited management system audits.',
+        regions: {
+          'EU': 'GPAI Code of Practice adversarial testing and EU AI Office enforcement (Aug 2026).',
+          'US': 'American AI Security Act (judicial review of evals) & MONITOR Act third-party audits.',
+          'UK': 'AISI Inspect open-source evaluation standard with Docker/K8s sandboxes & tamper-evident logs.',
+          'China': 'TC260 evaluation benchmarks and CAC security assessments for interactive services.',
+          'APAC': 'Singapore AI Verify & Project Moonshot open-source automated LLM red-teaming.',
+          'Global': 'ISO/IEC 42001 accredited certification (ANAB/UKAS/RvA) & Hoover $200M institute blueprint.'
+        }
+      },
+      {
+        id: 'T5',
+        short: 'Transparency & Disclosure',
+        title: 'Transparency, Provenance & Capability Disclosure',
+        color: '#06b6d4',
+        pattern: 'Mandating synthetic content labelling, training/copyright disclosures, automated AI R&D velocity reporting, and open-source model provenance.',
+        regions: {
+          'EU': 'Deepfake & synthetic content labelling (in force Aug 2026) + GPAI copyright compliance.',
+          'US': 'TRACE Act (open-source repo ID checks) & RSI Safety Act (quarterly R&D automation reports).',
+          'UK': 'AISI Dec 2026 R&D acceleration transparency blueprint & Dumfries "transparent by design".',
+          'China': 'CAC anthropomorphic service disclosures & content provenance rules.',
+          'APAC': 'South Korea AI Basic Act mandatory GenAI labelling; Japan incident logging guidelines.',
+          'Global': 'International AI Safety Report 2026 evidence baseline on post-training capability jumps.'
+        }
+      },
+      {
+        id: 'T6',
+        short: 'Human Rights & Equity',
+        title: 'Human Rights, Democratic Integrity & Societal Equity',
+        color: '#a855f7',
+        pattern: 'Anchoring technical AI controls in fundamental rights, democratic resilience, protection of vulnerable users, and environmental stewardship.',
+        regions: {
+          'EU': 'EU AI Act banned practices (Feb 2025) & fundamental-rights impact assessments.',
+          'US': 'Council of Europe Framework Convention signatory; NIST privacy control overlays.',
+          'UK': 'Dumfries House Principles ("Machina Carta") protecting vulnerable users & environment.',
+          'China': 'CAC Interim Measures for AI Anthropomorphic Interactive Services (July 2026).',
+          'APAC': 'South Korea AI Basic Act advance fundamental-rights impact assessments.',
+          'Global': 'Council of Europe Framework Convention (first binding human-rights AI treaty).'
+        }
+      },
+      {
+        id: 'T7',
+        short: 'Cross-Border Interoperability',
+        title: 'Cross-Border Interoperability & Diplomatic Convergence',
+        color: '#14b8a6',
+        pattern: 'Bridging regulatory fragmentation through bilateral evaluation accords, shared technical standards, and G20-level frontier inspection diplomacy.',
+        regions: {
+          'EU': 'EU ratified Council of Europe Treaty (May 2026); extraterritorial AI Act alignment.',
+          'US': 'CAISI international standards representation & Hoover industry-funded global body pitch.',
+          'UK': 'Manchester Compact G20 US–China inspection pitch & AISI–CAISI bilateral alignment.',
+          'China': 'Bilingual TC260 Framework 3.0 designed for international technical dialogue.',
+          'APAC': 'Singapore AI Verify global assurance pilots; Japan–ASEAN–G7 Hiroshima alignment.',
+          'Global': 'International AI Safety Report (30+ nations, UN, OECD, EU) & ISO/IEC 42001.'
+        }
+      }
+    ];
+
+    const NODES = [
+      // TIER A: NORMATIVE & SCIENTIFIC ANCHORS
+      {
+        id: 'intl-report', shortName: 'Intl AI Safety Report 2026',
+        name: 'International AI Safety Report 2026',
+        jurisdiction: '30+ Nations, UN, OECD, EU', binding: 'Voluntary', bindingLabel: 'Scientific Consensus',
+        layer: 'normative',
+        summary: 'Published Feb 2026 and chaired by Yoshua Bengio with 90+ authors. Establishes the global scientific evidence base on frontier, cyber, bio, and agentic AI risks, dangerous capability thresholds, and "if-then" safety commitments.',
+        themes: ['T1', 'T2', 'T3', 'T5', 'T7']
+      },
+      {
+        id: 'dumfries', shortName: 'Dumfries House Principles',
+        name: 'Dumfries House Principles (King Charles III)',
+        jurisdiction: 'UK Royal / Ditchley', binding: 'Voluntary', bindingLabel: 'Non-Binding Principles',
+        layer: 'normative',
+        summary: 'Published Dec 4, 2026 following King Charles III\'s frontier AI summit. Establishes 10 human-centred tenets ("Machina Carta"): prudence at the frontier, ultimate human accountability, safe/honest/transparent by design, physical & digital scope, and protecting vulnerable users & environment.',
+        themes: ['T3', 'T5', 'T6', 'T7']
+      },
+      {
+        id: 'manchester-hoover', shortName: 'Manchester Compact & Hoover',
+        name: 'Emerging Proposals (Manchester Compact & Hoover Blueprint)',
+        jurisdiction: 'UK / US', binding: 'Voluntary', bindingLabel: 'Emerging Proposals',
+        layer: 'normative',
+        summary: 'Two late-2026 institutional initiatives: Greater Manchester Mayor Andy Burnham\'s G20 US–China AI inspection accord pitch ("Manchester Compact") and the Hoover Institution\'s $200M+ industry-funded, majority-independent safety institute blueprint under White House review.',
+        themes: ['T2', 'T4', 'T7']
+      },
+
+      // TIER B: BINDING LAWS & TREATIES
+      {
+        id: 'eu-ai-act', shortName: 'EU AI Act & GPAI Code',
+        name: 'EU AI Act & GPAI Code of Practice',
+        jurisdiction: 'European Union', binding: 'Binding', bindingLabel: 'Binding Law',
+        layer: 'legal',
+        summary: 'The world\'s most comprehensive enforceable AI statute. Banned practices (Feb 2025), GPAI systemic-risk rules (Aug 2025, EC enforcement Aug 2026), deepfake labelling (Aug 2026), AI Omnibus high-risk deadlines (Dec 2027 / Aug 2028), and ENISA cybersecurity blueprints.',
+        themes: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7']
+      },
+      {
+        id: 'coe-treaty', shortName: 'Council of Europe Treaty',
+        name: 'Council of Europe Framework Convention on AI',
+        jurisdiction: 'International (60+ States)', binding: 'Binding', bindingLabel: 'Binding Treaty',
+        layer: 'legal',
+        summary: 'First legally binding international treaty dedicated to AI governance. Protects human rights, democracy, and rule of law across the AI lifecycle. Signed by EU + 20 nations (US, UK, Canada, Japan, Switzerland); formally ratified by the EU in May 2026.',
+        themes: ['T1', 'T3', 'T6', 'T7']
+      },
+      {
+        id: 'sk-ai-act', shortName: 'South Korea AI Basic Act',
+        name: 'South Korea AI Basic Act',
+        jurisdiction: 'South Korea', binding: 'Binding', bindingLabel: 'Binding Law',
+        layer: 'legal',
+        summary: 'In force Jan 22, 2026 as Asia-Pacific\'s first general-purpose AI statute. Mandates high-impact AI fundamental-rights assessments, lifecycle risk management, human oversight, GenAI labelling, and local representative appointment for foreign providers.',
+        themes: ['T1', 'T3', 'T5', 'T6']
+      },
+      {
+        id: 'us-bills', shortName: 'US Pending Federal Bills',
+        name: 'US Pending Bills (AI Security, MONITOR, TRACE, INSIGHT, RSI)',
+        jurisdiction: 'United States Congress', binding: 'Pending', bindingLabel: 'Pending Legislation',
+        layer: 'legal',
+        summary: 'Late-2026 bipartisan bills proposing judicial review of pre-release evals (H.R. 10981), mandatory frontier audits & Commerce kill switches (S. 5856), open-source repo ID checks (H.R. 11301), CISA agent attribution guidance, and quarterly R&D automation disclosures.',
+        themes: ['T2', 'T3', 'T4', 'T5']
+      },
+
+      // TIER C: GOVERNANCE & TECHNICAL STANDARDS
+      {
+        id: 'uk-aisi', shortName: 'UK AISI Best Practices',
+        name: 'UK AI Security Institute (AISI) & Dec 2026 Best Practices',
+        jurisdiction: 'United Kingdom', binding: 'Voluntary', bindingLabel: 'Voluntary Technical Standard',
+        layer: 'standards',
+        summary: 'Backed by £120M Budget 2026 funding. Dec 10, 2026 voluntary blueprints cover monitoring deceptive actions, R&D acceleration transparency, and pre-activity risk documentation with independent review & named senior owner. Paired with £130M UK National Cyber Action Plan.',
+        themes: ['T1', 'T2', 'T3', 'T4', 'T5', 'T7']
+      },
+      {
+        id: 'us-nist', shortName: 'US NIST Stack & Overlays',
+        name: 'US NIST Stack: CAISI, AI RMF & IR 8605/8605A Overlays',
+        jurisdiction: 'United States', binding: 'Voluntary', bindingLabel: 'Voluntary Standards & Institute',
+        layer: 'standards',
+        summary: 'CAISI national-security frontier evals, AI RMF 1.0 (Govern/Map/Measure/Manage), and Dec 2026 NIST IR 8605 & 8605A security/privacy control overlays (open for comment through Feb 12, 2027, starting with predictive systems with generative & agentic volumes planned for 2027).',
+        themes: ['T1', 'T2', 'T4', 'T6', 'T7']
+      },
+      {
+        id: 'nist-asi', shortName: 'NIST ASI Draft Framework',
+        name: 'NIST Proposed Draft Framework for Artificial Superintelligence (ASI)',
+        jurisdiction: 'United States (NIST)', binding: 'Voluntary', bindingLabel: 'Proposed Draft Framework',
+        layer: 'standards',
+        summary: 'Late-2026 NIST proposed draft governance and security framework for Artificial Superintelligence (ASI). Establishes capability early-warning thresholds for recursive self-improvement and autonomous goal pursuit, containment and sandboxed pre-deployment testing, hardware-enforced kill switches, multi-party human oversight, and cryptographic telemetry.',
+        themes: ['T1', 'T2', 'T3', 'T4', 'T5', 'T7']
+      },
+      {
+        id: 'china-tc260', shortName: 'China TC260 3.0 & CAC',
+        name: 'China AI Safety Governance Framework 3.0 & CAC Rules',
+        jurisdiction: 'China (TC260 / CAC)', binding: 'Binding', bindingLabel: 'Technical Framework + Binding Rules',
+        layer: 'standards',
+        summary: '130-page bilingual risk-to-control map with a dedicated AI agent appendix (unique agent IDs, least privilege, prompt-injection inspection, abnormal tool-call blocking, embodied safety, pre-documented kill switches) + binding CAC Anthropomorphic Services Measures (July 2026).',
+        themes: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6']
+      },
+      {
+        id: 'iso-42001', shortName: 'ISO/IEC 42001 (AIMS)',
+        name: 'ISO/IEC 42001 (AI Management System)',
+        jurisdiction: 'International (ISO/IEC)', binding: 'Voluntary', bindingLabel: 'Certifiable Standard',
+        layer: 'standards',
+        summary: 'First auditable, certifiable international AI Management System standard (Annex SL / ISO 27001 aligned; accredited via ANAB, UKAS, RvA). Widely paired with NIST AI RMF to satisfy cross-border enterprise compliance.',
+        themes: ['T1', 'T3', 'T4', 'T7']
+      },
+      {
+        id: 'japan-ai', shortName: 'Japan AI Act & Guidelines',
+        name: 'Japan AI Promotion Act (2025) & Business Guidelines v1.2',
+        jurisdiction: 'Japan (METI / MIC)', binding: 'Voluntary', bindingLabel: 'Soft-Law Statute & Guidelines',
+        layer: 'standards',
+        summary: 'Pro-innovation AI Promotion Act (Sept 2025, no penalties) + July 2026 Basic Plan + METI/MIC Business Guidelines v1.2 (March 2026) covering AI agent permissions, human oversight, and incident logging.',
+        themes: ['T1', 'T2', 'T3', 'T5', 'T7']
+      },
+
+      // TIER D: OPERATIONAL TOOLS & THREAT TAXONOMIES
+      {
+        id: 'uk-inspect', shortName: 'UK AISI Inspect',
+        name: 'UK AISI Inspect (inspect-ai)',
+        jurisdiction: 'UK / Open Source', binding: 'Voluntary', bindingLabel: 'Open-Source Evaluation Tool',
+        layer: 'tools',
+        summary: 'Open-source Python evaluation framework (with Meridian Labs) for sandboxed frontier, agentic, and cyber evaluations (Docker, Kubernetes, Proxmox), automated model grading, and tamper-evident logs.',
+        themes: ['T2', 'T4', 'T7']
+      },
+      {
+        id: 'mitre-owasp', shortName: 'MITRE ATLAS & OWASP',
+        name: 'MITRE ATLAS & OWASP GenAI / Agentic Top 10 (2026)',
+        jurisdiction: 'Global Security Bodies', binding: 'Voluntary', bindingLabel: 'Technical Security Taxonomies',
+        layer: 'tools',
+        summary: 'MITRE ATLAS v2026.09/10 (16 tactics, 200+ techniques, 139 agentic techniques including memory & MCP attacks) paired with OWASP LLM Top 10 (Aug 2026) and OWASP Agentic Top 10 (2026).',
+        themes: ['T2', 'T4']
+      },
+      {
+        id: 'sg-verify', shortName: 'Singapore AI Verify',
+        name: 'Singapore AI Verify & Project Moonshot',
+        jurisdiction: 'Singapore (IMDA)', binding: 'Voluntary', bindingLabel: 'Open-Source Testing Toolkit',
+        layer: 'tools',
+        summary: 'Practical open-source toolkits for automated LLM red-teaming, benchmarking, and governance assurance pilots under Singapore\'s voluntary, sector-led regulatory model.',
+        themes: ['T2', 'T4', 'T5', 'T7']
+      }
+    ];
+
+    const EDGES = [
+      // OPERATIONALIZES (Blue)
+      { id: 'e1',  source: 'iso-42001',   target: 'eu-ai-act',   type: 'OPERATIONALIZES', desc: 'ISO/IEC 42001 provides auditable management-system controls that enterprises use to operationalize EU AI Act governance.' },
+      { id: 'e2',  source: 'us-nist',     target: 'us-bills',    type: 'OPERATIONALIZES', desc: 'NIST CAISI, AI RMF, and IR 8605 overlays supply the technical control baseline referenced by late-2026 US federal bills.' },
+      { id: 'e3',  source: 'uk-inspect',  target: 'uk-aisi',     type: 'OPERATIONALIZES', desc: 'Inspect (inspect-ai) is the executable Python testing engine that operationalizes UK AISI frontier evaluation blueprints.' },
+      { id: 'e4',  source: 'mitre-owasp', target: 'us-nist',     type: 'OPERATIONALIZES', desc: 'MITRE ATLAS TTPs and OWASP Top 10 checklists translate NIST security overlays into concrete red-team and developer controls.' },
+      { id: 'e5',  source: 'mitre-owasp', target: 'china-tc260', type: 'OPERATIONALIZES', desc: 'ATLAS agentic attack techniques directly inform technical mitigations in China\'s TC260 3.0 AI agent appendix.' },
+      { id: 'e6',  source: 'uk-aisi',     target: 'eu-ai-act',   type: 'OPERATIONALIZES', desc: 'UK AISI Dec 2026 technical blueprints (monitoring, R&D reporting) provide practical templates for EU GPAI Code compliance.' },
+      { id: 'e7',  source: 'japan-ai',    target: 'sk-ai-act',   type: 'OPERATIONALIZES', desc: 'Japan Business Guidelines v1.2 offer practical APAC enterprise templates for agent oversight and incident documentation.' },
+
+      // INFORMS (Purple)
+      { id: 'e8',  source: 'intl-report', target: 'eu-ai-act',   type: 'INFORMS', desc: 'International AI Safety Report 2026 supplies the scientific risk baseline for EU AI Office systemic-risk thresholds.' },
+      { id: 'e9',  source: 'intl-report', target: 'uk-aisi',     type: 'INFORMS', desc: 'Scientific findings on post-training and agentic uplift directly shape UK AISI Dec 2026 monitoring and R&D blueprints.' },
+      { id: 'e10', source: 'intl-report', target: 'us-bills',    type: 'INFORMS', desc: 'Documented AI-assisted cyber operations and dangerous capability thresholds motivate late-2026 US Congressional bills.' },
+      { id: 'e11', source: 'intl-report', target: 'manchester-hoover', type: 'INFORMS', desc: 'Shared multilateral scientific consensus underpins the Manchester Compact G20 inspection pitch and Hoover blueprint.' },
+      { id: 'e12', source: 'dumfries',    target: 'uk-aisi',     type: 'INFORMS', desc: 'King Charles III\'s Dumfries House Principles reinforce UK AISI\'s call for order-of-magnitude safety research & accountability.' },
+      { id: 'e13', source: 'dumfries',    target: 'manchester-hoover', type: 'INFORMS', desc: 'The "Machina Carta" diplomatic vision provides normative momentum for UK-led international AI inspection diplomacy.' },
+
+      // ALIGNS_WITH (Teal / Dashed)
+      { id: 'e14', source: 'eu-ai-act',   target: 'coe-treaty',  type: 'ALIGNS_WITH', desc: 'EU ratified the Council of Europe Framework Convention (May 2026), aligning domestic AI Act rights protections with the treaty.' },
+      { id: 'e15', source: 'eu-ai-act',   target: 'sk-ai-act',   type: 'ALIGNS_WITH', desc: 'South Korea\'s AI Basic Act mirrors the EU AI Act\'s risk-based structure, high-impact assessments, and GenAI labelling.' },
+      { id: 'e16', source: 'iso-42001',   target: 'us-nist',     type: 'ALIGNS_WITH', desc: 'Multinational enterprises pair ISO/IEC 42001 (certifiable AIMS) with NIST AI RMF for unified global compliance.' },
+      { id: 'e17', source: 'uk-aisi',     target: 'us-nist',     type: 'ALIGNS_WITH', desc: 'UK AISI and US NIST CAISI maintain bilateral technical alignment on frontier cyber, bio, and agent evaluations.' },
+      { id: 'e18', source: 'china-tc260', target: 'mitre-owasp', type: 'ALIGNS_WITH', desc: 'Both China TC260 3.0 and MITRE/OWASP converge on least-privilege tool calls, prompt-injection inspection, and agent IDs.' },
+      { id: 'e19', source: 'japan-ai',    target: 'sg-verify',   type: 'ALIGNS_WITH', desc: 'Japan\'s voluntary Business Guidelines v1.2 align with Singapore\'s sector-led AI Verify assurance ecosystem.' },
+
+      // MANDATES_OR_PROPOSES (Amber)
+      { id: 'e20', source: 'eu-ai-act',   target: 'uk-inspect',  type: 'MANDATES_OR_PROPOSES', desc: 'EU GPAI systemic-risk rules mandate rigorous adversarial testing, driving adoption of open-source eval suites like Inspect.' },
+      { id: 'e21', source: 'us-bills',    target: 'us-nist',     type: 'MANDATES_OR_PROPOSES', desc: 'MONITOR and AI Security Acts propose statutory mandates for Commerce/NIST frontier audits and pre-release eval reviews.' },
+      { id: 'e22', source: 'sk-ai-act',   target: 'iso-42001',   type: 'MANDATES_OR_PROPOSES', desc: 'South Korea\'s statutory risk-management duties drive enterprise adoption of certifiable ISO/IEC 42001 management systems.' },
+
+      // VERIFIES_TESTS (Emerald)
+      { id: 'e23', source: 'uk-inspect',  target: 'eu-ai-act',   type: 'VERIFIES_TESTS', desc: 'Inspect provides reproducible, tamper-evident evaluation logs to verify GPAI systemic-risk safety claims.' },
+      { id: 'e24', source: 'uk-inspect',  target: 'us-bills',    type: 'VERIFIES_TESTS', desc: 'Sandboxed Inspect evaluations offer a concrete technical mechanism for proposed US pre-release judicial/Commerce reviews.' },
+      { id: 'e25', source: 'sg-verify',   target: 'iso-42001',   type: 'VERIFIES_TESTS', desc: 'AI Verify and Project Moonshot generate technical test evidence supporting ISO/IEC 42001 governance audits.' },
+      { id: 'e26', source: 'sg-verify',   target: 'us-nist',     type: 'VERIFIES_TESTS', desc: 'Project Moonshot automated LLM red-teaming maps directly to NIST AI RMF Measure and Manage functions.' },
+      { id: 'e27', source: 'intl-report', target: 'nist-asi',    type: 'INFORMS', desc: 'International AI Safety Report 2026 findings on loss-of-control and recursive capability jumps inform NIST\'s Superintelligence draft thresholds.' },
+      { id: 'e28', source: 'nist-asi',    target: 'us-nist',     type: 'ALIGNS_WITH', desc: 'Extends NIST AI RMF, CAISI frontier evaluations, and IR 8605 security overlays to hypothetical Artificial Superintelligence (ASI) systems.' },
+      { id: 'e29', source: 'nist-asi',    target: 'us-bills',    type: 'OPERATIONALIZES', desc: 'Provides technical containment, recursive R&D monitoring, and kill-switch specifications aligned with the proposed US MONITOR and RSI Safety Acts.' },
+      { id: 'e30', source: 'uk-inspect',  target: 'nist-asi',    type: 'VERIFIES_TESTS', desc: 'Sandboxed evaluation harnesses like Inspect provide reproducible testing infrastructure for NIST ASI pre-deployment capability gates.' }
+    ];
+
+    // Crosswalk Matrix intensity (0=Indirect/None, 1=High-Level, 2=Explicit Control, 3=Core Mandate)
+    const MATRIX_DATA = {
+      'eu-ai-act':         { T1: [3, 'Core risk-tiered statute (prohibited, high-risk, GPAI systemic risk) with binding 2025–2028 deadlines.'], T2: [3, 'GPAI systemic-risk cybersecurity & ENISA technical blueprints.'], T3: [3, 'Mandatory human oversight for Annex III high-risk systems.'], T4: [3, 'GPAI Code adversarial red-teaming & EU AI Office enforcement.'], T5: [3, 'Deepfake/synthetic labelling (Aug 2026) & copyright disclosures.'], T6: [3, 'Banned practices (Feb 2025) & fundamental-rights impact assessments.'], T7: [2, 'Extraterritorial reach & May 2026 Council of Europe treaty ratification.'] },
+      'coe-treaty':        { T1: [2, 'Lifecycle risk and impact management obligations across signatories.'], T2: [1, 'High-level safety integrity principles for high-risk systems.'], T3: [2, 'Requires accountability and human oversight over AI decisions.'], T4: [1, 'Encourages independent oversight mechanisms and remedies.'], T5: [2, 'Mandates transparency and notice when interacting with AI.'], T6: [3, 'Core binding international treaty protecting human rights, democracy & rule of law.'], T7: [3, '60+ states negotiated; signed by EU + 20 nations including US, UK, Japan.'] },
+      'sk-ai-act':         { T1: [3, 'Binding high-impact AI risk management & lifecycle duties (in force Jan 2026).'], T2: [1, 'General safety duties for high-impact and generative models.'], T3: [3, 'Mandatory human oversight and output explanations for high-impact AI.'], T4: [2, 'Advance impact assessments and compliance documentation.'], T5: [3, 'Mandatory GenAI content labelling and user notification.'], T6: [3, 'Advance fundamental-rights impact assessments required.'], T7: [2, 'Local representative requirement for foreign providers; EU-aligned structure.'] },
+      'us-bills':          { T1: [2, 'Targets frontier compute/capability thresholds for federal oversight.'], T2: [3, 'Addresses autonomous cyber threats, CISA agent attribution & CBRN risks.'], T3: [3, 'MONITOR Act (S. 5856) proposes Commerce kill-switch & embedded monitoring.'], T4: [3, 'H.R. 10981 judicial review of pre-release evals & mandatory third-party audits.'], T5: [3, 'TRACE Act open-source repo ID checks & RSI Safety Act quarterly R&D reports.'], T6: [0, 'Focused primarily on national security and frontier safety rather than civil rights.'], T7: [1, 'Addresses foreign entities of concern in open-source model distribution.'] },
+      'uk-aisi':           { T1: [3, 'Dec 2026 pre-activity risk documentation before major training runs.'], T2: [3, 'Frontier deceptive-action monitoring + £130M UK National Cyber Action Plan.'], T3: [3, 'Named senior accountability owner & independent review gates.'], T4: [3, '£120M Budget 2026 funding for independent frontier evaluations.'], T5: [3, 'Dec 2026 R&D acceleration transparency blueprint for automated AI research.'], T6: [1, 'Indirectly supports public safety and democratic resilience.'], T7: [2, 'Engages global frontier labs (Anthropic, DeepMind, Meta, OpenAI) & CAISI.'] },
+      'us-nist':           { T1: [3, 'AI RMF 1.0 (Govern/Map/Measure/Manage) is the global enterprise lifecycle anchor.'], T2: [3, 'CAISI national-security evals & Dec 2026 IR 8605 security overlays (agentic in 2027).'], T3: [2, 'Governance accountability roles embedded in AI RMF Govern function.'], T4: [2, 'Measure function & CAISI unclassified frontier testing.'], T5: [2, 'Documentation, provenance, and transparency controls in IR 8605/8605A.'], T6: [2, 'IR 8605A privacy control overlays and socio-technical bias guidance.'], T7: [3, 'CAISI represents US technical standards globally; widely crosswalked with ISO 42001.'] },
+      'nist-asi':          { T1: [3, 'Defines capability early-warning thresholds and lifecycle containment gates for recursive self-improvement.'], T2: [3, 'Core focus on frontier containment, autonomous replication prevention, CBRN/cyber uplift, and isolation controls.'], T3: [3, 'Mandates multi-party human oversight, alignment verification, and hardware-enforced kill-switch overrides.'], T4: [3, 'Requires independent sandboxed red-teaming and reproducible dangerous-capability evaluations prior to scaling.'], T5: [2, 'Establishes cryptographic model telemetry, tamper-evident logging, and R&D capability-jump reporting.'], T6: [1, 'Addresses existential and broad societal stability risks from superintelligent systems.'], T7: [2, 'Designed to align with international frontier safety institutes (UK AISI, CAISI) and cross-border verification norms.'] },
+      'china-tc260':       { T1: [3, '130-page risk-to-control map across inherent, application, and societal risks.'], T2: [3, 'Dedicated AI agent appendix: unique IDs, least privilege, prompt-injection & tool-call blocking.'], T3: [3, 'Mandates pre-documented kill-switch sequences and embodied safety overrides.'], T4: [2, 'Technical security testing and CAC service assessments.'], T5: [2, 'Content provenance rules and CAC interactive service disclosures.'], T6: [2, 'Binding CAC Anthropomorphic Interactive Services Measures (July 2026).'], T7: [2, 'Published in bilingual format to engage international technical governance.'] },
+      'iso-42001':         { T1: [3, 'First certifiable international AI Management System (AIMS) lifecycle standard.'], T2: [2, 'Supplier controls, model versioning, and security integration with ISO 27001.'], T3: [2, 'Defines organizational governance roles and human oversight responsibilities.'], T4: [3, 'Accredited third-party audits via ANAB, UKAS, and RvA.'], T5: [2, 'Structured documentation and audit-trail requirements.'], T6: [1, 'Includes impact assessment clauses for affected stakeholders.'], T7: [3, 'Globally recognized certifiable bridge across EU, US, and APAC regimes.'] },
+      'japan-ai':          { T1: [2, 'AI Promotion Act (Sept 2025) & July 2026 Basic Plan establish national strategy.'], T2: [2, 'Business Guidelines v1.2 (March 2026) cover AI agent permissions and security.'], T3: [2, 'Explicit human oversight expectations in Business Guidelines v1.2.'], T4: [1, 'Voluntary self-assessment and incident logging.'], T5: [2, 'Incident documentation and stakeholder transparency guidance.'], T6: [1, 'Human-centric AI principles inherited from G7 Hiroshima Process.'], T7: [2, 'Pro-innovation soft-law model aligned with international G7/OECD norms.'] },
+      'uk-inspect':        { T1: [1, 'Supports pre-deployment risk evaluation stages.'], T2: [3, 'Sandboxed cyber-challenge and autonomous agentic evaluations (Docker/K8s/Proxmox).'], T3: [1, 'Enables human-in-the-loop grading and review of model transcripts.'], T4: [3, 'Open-source standard for third-party evaluators with tamper-evident logs.'], T5: [2, 'Reproducible evaluation logs and standardized scoring transcripts.'], T6: [0, 'Technical evaluation harness rather than a normative rights framework.'], T7: [2, 'Adopted internationally by leading third-party AI evaluators.'] },
+      'mitre-owasp':       { T1: [1, 'Maps threat modeling into secure AI development lifecycles.'], T2: [3, 'MITRE ATLAS (139 agentic techniques, MCP/memory attacks) & OWASP Agentic Top 10.'], T3: [1, 'Highlights excessive agency and lack of human-in-the-loop controls as risks.'], T4: [3, 'Core industry taxonomies for red-teaming and vulnerability assessments.'], T5: [1, 'Covers sensitive data disclosure and model provenance weaknesses.'], T6: [0, 'Purely technical adversarial security and developer vulnerability focus.'], T7: [2, 'Global de facto security language shared across US, EU, UK, and China.'] },
+      'sg-verify':         { T1: [2, 'Maps technical testing outputs to enterprise governance checklists.'], T2: [2, 'Project Moonshot automated LLM red-teaming for prompt injection & toxicity.'], T3: [1, 'Includes human oversight governance verification criteria.'], T4: [3, 'Open-source benchmarking and automated assurance testing toolkit.'], T5: [2, 'Generates standardized assurance reports for stakeholders.'], T6: [1, 'Tests for fairness, bias, and hallucination harms.'], T7: [2, 'Used in global AI assurance pilots across APAC, EU, and US.'] },
+      'intl-report':       { T1: [2, 'Evaluates dangerous capability thresholds and "if-then" safety commitments.'], T2: [3, 'Documents real-world AI-assisted cyber operations, bio, and agentic risks.'], T3: [2, 'Analyzes loss-of-control risks and human oversight limitations.'], T4: [2, 'Assesses state of pre-deployment evaluations and red-teaming limits.'], T5: [2, 'Synthesizes evidence on post-training capability jumps.'], T6: [1, 'Covers systemic societal, labor, and information-ecosystem risks.'], T7: [3, 'Chaired by Yoshua Bengio with 90+ authors across 30+ nations, UN, OECD, EU.'] },
+      'dumfries':          { T1: [1, 'Calls for "prudence at the frontier" as common-sense governance.'], T2: [1, 'Advocates an order-of-magnitude increase in safety & security research.'], T3: [3, 'Core tenet: "human accountability must hold where stakes are ultimate."'], T4: [1, 'Calls for accountability of concentrated AI power.'], T5: [3, 'Core tenet: AI must be "safe, honest, and transparent by design."'], T6: [3, '10 human-centred tenets ("Machina Carta") protecting vulnerable users & environment.'], T7: [2, 'High-level royal convening power uniting global frontier AI leaders.'] },
+      'manchester-hoover': { T1: [1, 'Proposes institutional governance for frontier model releases.'], T2: [2, 'Hoover blueprint pools agent authorization specs & security engineering standards.'], T3: [1, 'Independent majority governance structure proposed in Hoover blueprint.'], T4: [3, 'Manchester Compact G20 inspection accord & Hoover confidential frontier assessments.'], T5: [1, 'Cross-border inspection transparency mechanisms.'], T6: [0, 'Focused on geopolitical stability and technical security engineering.'], T7: [3, 'Directly targets US–China diplomatic convergence and $200M+ global industry pooling.'] }
+    };
+
+    /* ==========================================================================
+       2. APPLICATION STATE & COORDINATE COMPUTATION
+       ========================================================================== */
+    const state = {
+      activeView: 'explorer',
+      selectedNodeId: null,
+      relFilter: 'ALL',
+      themeFilter: 'ALL',
+      searchQuery: '',
+      showThemeHubs: false,
+      zoom: 1,
+      slideIndex: 0
+    };
+
+    // Compute clean non-overlapping coordinates for each node inside its swimlane
+    const NODE_W = 200;
+    const NODE_H = 74;
+    const SVG_W = 1200;
+    const nodePos = {};
+
+    LAYERS.forEach(layer => {
+      const layerNodes = NODES.filter(n => n.layer === layer.id);
+      const count = layerNodes.length;
+      const usableW = SVG_W - 80; // 40px padding each side
+      const w = Math.min(NODE_W, Math.floor((usableW - (count + 1) * 14) / count));
+      const gap = (usableW - count * w) / (count + 1);
+      layerNodes.forEach((n, idx) => {
+        const x = 40 + gap + idx * (w + gap);
+        const y = layer.y + 52;
+        nodePos[n.id] = { x, y, w, cx: x + w / 2, cy: y + NODE_H / 2 };
+      });
+    });
+
+    /* ==========================================================================
+       3. NAVIGATION, THEME TOGGLE & JSON EXPORT
+       ========================================================================== */
+    const navTabs = document.querySelectorAll('.nav-tab');
+    const viewSections = document.querySelectorAll('.view-section');
+
+    function switchView(viewName) {
+      state.activeView = viewName;
+      navTabs.forEach(t => t.classList.toggle('active', t.dataset.view === viewName));
+      viewSections.forEach(s => s.classList.toggle('active', s.id === `view-${viewName}`));
+      if (viewName === 'explorer') renderOntologySVG();
+      if (viewName === 'presentation') renderSlide();
+    }
+
+    navTabs.forEach(tab => {
+      tab.addEventListener('click', () => switchView(tab.dataset.view));
+    });
+
+    // Dark / Light Mode Toggle
+    const btnTheme = document.getElementById('btn-theme');
+    btnTheme.addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      btnTheme.textContent = isDark ? '🌙 Dark' : '☀️ Light';
+      renderOntologySVG();
+    });
+
+    // Toast helper
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2800);
+    }
+
+    // Export JSON Ontology
+    document.getElementById('btn-export').addEventListener('click', () => {
+      const payload = {
+        title: 'Global AI Security & Safety Ontology (December 2026)',
+        exportedAt: new Date().toISOString(),
+        layers: LAYERS.map(({ id, label }) => ({ id, label })),
+        themes: THEMES,
+        nodes: NODES,
+        relationships: EDGES
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'global-ai-ontology-dec2026.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported global-ai-ontology-dec2026.json');
+    });
+
+    /* ==========================================================================
+       4. VIEW 1: INTERACTIVE SVG ONTOLOGY EXPLORER
+       ========================================================================== */
+    const svgEl = document.getElementById('ontology-svg');
+    const edgeTooltip = document.getElementById('edge-tooltip');
+
+    // Populate Theme Filter Pills
+    const themeFilterContainer = document.getElementById('theme-filter-pills');
+    THEMES.forEach(t => {
+      const btn = document.createElement('button');
+      btn.className = 'pill';
+      btn.dataset.themeFilter = t.id;
+      btn.innerHTML = `<span class="pill-dot" style="background:${t.color}"></span>${t.id}: ${t.short}`;
+      themeFilterContainer.appendChild(btn);
+    });
+
+    // Wire up filter listeners
+    document.querySelectorAll('[data-rel]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.relFilter = btn.dataset.rel;
+        document.querySelectorAll('[data-rel]').forEach(b => b.classList.toggle('active', b === btn));
+        renderOntologySVG();
+      });
+    });
+
+    themeFilterContainer.addEventListener('click', e => {
+      const btn = e.target.closest('[data-theme-filter]');
+      if (!btn) return;
+      state.themeFilter = btn.dataset.themeFilter;
+      state.selectedNodeId = null;
+      themeFilterContainer.querySelectorAll('[data-theme-filter]').forEach(b => b.classList.toggle('active', b === btn));
+      renderOntologySVG();
+      renderInspector(null);
+    });
+
+    document.getElementById('search-box').addEventListener('input', e => {
+      state.searchQuery = e.target.value.trim().toLowerCase();
+      renderOntologySVG();
+    });
+
+    document.getElementById('toggle-hubs').addEventListener('change', e => {
+      state.showThemeHubs = e.target.checked;
+      renderOntologySVG();
+    });
+
+    document.getElementById('btn-reset-graph').addEventListener('click', () => {
+      state.selectedNodeId = null;
+      state.relFilter = 'ALL';
+      state.themeFilter = 'ALL';
+      state.searchQuery = '';
+      state.zoom = 1;
+      document.getElementById('search-box').value = '';
+      document.querySelectorAll('[data-rel]').forEach(b => b.classList.toggle('active', b.dataset.rel === 'ALL'));
+      themeFilterContainer.querySelectorAll('[data-theme-filter]').forEach(b => b.classList.toggle('active', b.dataset.themeFilter === 'ALL'));
+      svgEl.style.transform = 'scale(1)';
+      document.getElementById('zoom-reset').textContent = '100%';
+      renderOntologySVG();
+      renderInspector(null);
+    });
+
+    // Zoom controls
+    function applyZoom(newZoom) {
+      state.zoom = Math.max(0.7, Math.min(1.5, newZoom));
+      svgEl.style.transform = `scale(${state.zoom})`;
+      document.getElementById('zoom-reset').textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+    document.getElementById('zoom-in').addEventListener('click', () => applyZoom(state.zoom + 0.15));
+    document.getElementById('zoom-out').addEventListener('click', () => applyZoom(state.zoom - 0.15));
+    document.getElementById('zoom-reset').addEventListener('click', () => applyZoom(1));
+
+    function svgCreate(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function renderOntologySVG() {
+      svgEl.innerHTML = '';
+      const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      const totalH = state.showThemeHubs ? 860 : 780;
+      svgEl.setAttribute('viewBox', `0 0 ${SVG_W} ${totalH}`);
+
+      // Defs: Arrowhead markers per relationship type
+      const defs = svgCreate('defs');
+      Object.entries(REL_META).forEach(([type, meta]) => {
+        const marker = svgCreate('marker', {
+          id: `arrow-${type}`, viewBox: '0 0 10 10', refX: '9', refY: '5',
+          markerWidth: '6', markerHeight: '6', orient: 'auto-start-reverse'
+        });
+        marker.appendChild(svgCreate('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: meta.color }));
+        defs.appendChild(marker);
+      });
+      svgEl.appendChild(defs);
+
+      // 1. Draw 4 Horizontal Swimlanes
+      LAYERS.forEach(layer => {
+        const gLane = svgCreate('g');
+        gLane.appendChild(svgCreate('rect', {
+          x: 16, y: layer.y, width: SVG_W - 32, height: layer.h, rx: 14,
+          fill: isLight ? `${layer.color}0d` : `${layer.color}12`,
+          stroke: isLight ? `${layer.color}33` : `${layer.color}28`,
+          'stroke-width': 1
+        }));
+        const label = svgCreate('text', {
+          x: 34, y: layer.y + 28,
+          fill: layer.color, 'font-size': '13', 'font-weight': '800',
+          'letter-spacing': '0.04em'
+        });
+        label.textContent = layer.label.toUpperCase();
+        gLane.appendChild(label);
+        svgEl.appendChild(gLane);
+      });
+
+      // Optional Theme Hub Strip at Bottom
+      const hubPos = {};
+      if (state.showThemeHubs) {
+        const stripY = 775;
+        svgEl.appendChild(svgCreate('rect', {
+          x: 16, y: stripY, width: SVG_W - 32, height: 70, rx: 12,
+          fill: isLight ? '#f8fafc' : '#1e293b',
+          stroke: isLight ? '#cbd5e1' : '#334155', 'stroke-width': 1
+        }));
+        const hubW = 152;
+        const hubGap = (SVG_W - 64 - THEMES.length * hubW) / (THEMES.length - 1);
+        THEMES.forEach((t, i) => {
+          const hx = 32 + i * (hubW + hubGap);
+          const hy = stripY + 17;
+          hubPos[t.id] = { cx: hx + hubW / 2, cy: hy + 18 };
+          const gHub = svgCreate('g', { style: 'cursor:pointer;' });
+          gHub.appendChild(svgCreate('rect', {
+            x: hx, y: hy, width: hubW, height: 36, rx: 18,
+            fill: state.themeFilter === t.id ? t.color : (isLight ? '#ffffff' : '#0f172a'),
+            stroke: t.color, 'stroke-width': 2
+          }));
+          const txt = svgCreate('text', {
+            x: hx + hubW / 2, y: hy + 22, 'text-anchor': 'middle',
+            fill: state.themeFilter === t.id ? '#ffffff' : (isLight ? '#0f172a' : '#f8fafc'),
+            'font-size': '11', 'font-weight': '700'
+          });
+          txt.textContent = `${t.id}: ${t.short.split(' ')[0]}`;
+          gHub.appendChild(txt);
+          gHub.addEventListener('click', () => {
+            state.themeFilter = state.themeFilter === t.id ? 'ALL' : t.id;
+            state.selectedNodeId = null;
+            themeFilterContainer.querySelectorAll('[data-theme-filter]').forEach(b => b.classList.toggle('active', b.dataset.themeFilter === state.themeFilter));
+            renderOntologySVG();
+            renderInspector(null);
+          });
+          svgEl.appendChild(gHub);
+        });
+      }
+
+      // Determine active/matching nodes
+      const matchingNodes = new Set();
+      NODES.forEach(n => {
+        const matchesSearch = !state.searchQuery ||
+          n.name.toLowerCase().includes(state.searchQuery) ||
+          n.jurisdiction.toLowerCase().includes(state.searchQuery) ||
+          n.summary.toLowerCase().includes(state.searchQuery);
+        const matchesTheme = state.themeFilter === 'ALL' || n.themes.includes(state.themeFilter);
+        if (matchesSearch && matchesTheme) matchingNodes.add(n.id);
+      });
+
+      const connectedToSelected = new Set();
+      if (state.selectedNodeId) {
+        connectedToSelected.add(state.selectedNodeId);
+        EDGES.forEach(e => {
+          if (state.relFilter !== 'ALL' && e.type !== state.relFilter) return;
+          if (e.source === state.selectedNodeId) connectedToSelected.add(e.target);
+          if (e.target === state.selectedNodeId) connectedToSelected.add(e.source);
+        });
+      }
+
+      // 2. Draw Edges (Curved Bezier Paths)
+      const gEdges = svgCreate('g');
+      EDGES.forEach(edge => {
+        if (state.relFilter !== 'ALL' && edge.type !== state.relFilter) return;
+        const p1 = nodePos[edge.source];
+        const p2 = nodePos[edge.target];
+        const meta = REL_META[edge.type];
+
+        // Compute clean anchor points
+        let x1 = p1.cx, y1 = p1.cy, x2 = p2.cx, y2 = p2.cy;
+        if (Math.abs(p1.y - p2.y) < 10) {
+          // Same swimlane: arc slightly above
+          const dir = p2.cx > p1.cx ? 1 : -1;
+          x1 = p1.cx + dir * (p1.w / 2);
+          x2 = p2.cx - dir * (p2.w / 2);
+          y1 = p1.cy - 12;
+          y2 = p2.cy - 12;
+        } else if (p2.y > p1.y) {
+          y1 = p1.y + NODE_H;
+          y2 = p2.y;
+        } else {
+          y1 = p1.y;
+          y2 = p2.y + NODE_H;
+        }
+
+        const dx = (x2 - x1) * 0.25;
+        const dy = Math.abs(p1.y - p2.y) < 10 ? -38 : (y2 - y1) * 0.45;
+        const d = Math.abs(p1.y - p2.y) < 10
+          ? `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${y1 + dy} ${x2} ${y2}`
+          : `M ${x1} ${y1} C ${x1} ${y1 + dy}, ${x2} ${y2 - dy}, ${x2} ${y2}`;
+
+        const isRelActive = state.selectedNodeId
+          ? (edge.source === state.selectedNodeId || edge.target === state.selectedNodeId)
+          : (matchingNodes.has(edge.source) && matchingNodes.has(edge.target));
+
+        const path = svgCreate('path', {
+          d,
+          fill: 'none',
+          stroke: meta.color,
+          'stroke-width': isRelActive && state.selectedNodeId ? 2.6 : 1.7,
+          'stroke-dasharray': meta.dashed ? '6 4' : 'none',
+          'marker-end': `url(#arrow-${edge.type})`,
+          class: `onto-edge ${isRelActive ? (state.selectedNodeId ? 'highlighted' : '') : 'dimmed'}`
+        });
+
+        // Edge Hover Tooltip
+        path.addEventListener('mouseenter', ev => {
+          const srcNode = NODES.find(n => n.id === edge.source);
+          const tgtNode = NODES.find(n => n.id === edge.target);
+          edgeTooltip.innerHTML = `
+            <div style="color:${meta.color}; font-weight:800; font-size:0.7rem; text-transform:uppercase; margin-bottom:2px;">${meta.label}</div>
+            <div style="font-weight:700; margin-bottom:4px;">${srcNode.shortName} → ${tgtNode.shortName}</div>
+            <div style="color:var(--text-secondary); line-height:1.35;">${edge.desc}</div>
+          `;
+          edgeTooltip.style.display = 'block';
+        });
+        path.addEventListener('mousemove', ev => {
+          edgeTooltip.style.left = `${Math.min(ev.clientX + 14, window.innerWidth - 320)}px`;
+          edgeTooltip.style.top = `${Math.min(ev.clientY + 14, window.innerHeight - 130)}px`;
+        });
+        path.addEventListener('mouseleave', () => {
+          edgeTooltip.style.display = 'none';
+        });
+
+        gEdges.appendChild(path);
+      });
+
+      // Optional Theme Hub Links when enabled & a node or theme is active
+      if (state.showThemeHubs) {
+        NODES.forEach(n => {
+          if (state.selectedNodeId && n.id !== state.selectedNodeId) return;
+          if (!state.selectedNodeId && state.themeFilter === 'ALL') return;
+          n.themes.forEach(tid => {
+            if (state.themeFilter !== 'ALL' && tid !== state.themeFilter) return;
+            const p = nodePos[n.id];
+            const h = hubPos[tid];
+            const themeObj = THEMES.find(t => t.id === tid);
+            gEdges.appendChild(svgCreate('line', {
+              x1: p.cx, y1: p.y + NODE_H, x2: h.cx, y2: h.cy - 18,
+              stroke: themeObj.color, 'stroke-width': 1.2, 'stroke-dasharray': '3 3', opacity: 0.55
+            }));
+          });
+        });
+      }
+      svgEl.appendChild(gEdges);
+
+      // 3. Draw Framework Nodes
+      const gNodes = svgCreate('g');
+      NODES.forEach(node => {
+        const pos = nodePos[node.id];
+        const layerObj = LAYERS.find(l => l.id === node.layer);
+        const isSelected = state.selectedNodeId === node.id;
+        const isDimmed = state.selectedNodeId
+          ? !connectedToSelected.has(node.id)
+          : !matchingNodes.has(node.id);
+
+        const g = svgCreate('g', {
+          class: `onto-node ${isSelected ? 'selected' : ''} ${isDimmed ? 'dimmed' : ''}`,
+          transform: `translate(${pos.x}, ${pos.y})`
+        });
+
+        // Main card rect
+        g.appendChild(svgCreate('rect', {
+          class: 'node-box',
+          width: pos.w, height: NODE_H, rx: 10,
+          fill: isLight ? '#ffffff' : '#111827',
+          stroke: isSelected ? '#6366f1' : layerObj.color,
+          'stroke-width': isSelected ? 3 : 1.6
+        }));
+
+        // Top accent bar
+        g.appendChild(svgCreate('rect', {
+          x: 0, y: 0, width: pos.w, height: 5, rx: 2,
+          fill: layerObj.color
+        }));
+
+        // Jurisdiction row
+        const maxJurChars = Math.floor((pos.w - 20) / 5.6);
+        const jurTxt = svgCreate('text', {
+          x: 10, y: 21,
+          fill: layerObj.color, 'font-size': '10', 'font-weight': '700'
+        });
+        jurTxt.textContent = node.jurisdiction.length > maxJurChars ? node.jurisdiction.slice(0, maxJurChars - 1) + '…' : node.jurisdiction;
+        g.appendChild(jurTxt);
+
+        // Node Title
+        const titleTxt = svgCreate('text', {
+          x: 10, y: 42, fill: isLight ? '#0f172a' : '#f8fafc',
+          'font-size': pos.w < 190 ? '10.6' : '12', 'font-weight': '700'
+        });
+        titleTxt.textContent = node.shortName;
+        g.appendChild(titleTxt);
+
+        // Binding status pill text
+        const bindTxt = svgCreate('text', {
+          x: 10, y: 60, fill: isLight ? '#475569' : '#cbd5e1',
+          'font-size': pos.w < 190 ? '8.5' : '9.5', 'font-weight': '600'
+        });
+        bindTxt.textContent = node.bindingLabel;
+        g.appendChild(bindTxt);
+
+        // Theme dots bottom right
+        node.themes.slice(0, 5).forEach((tid, i) => {
+          const tObj = THEMES.find(t => t.id === tid);
+          g.appendChild(svgCreate('circle', {
+            cx: pos.w - 10 - i * (pos.w < 190 ? 7.5 : 10), cy: 57, r: pos.w < 190 ? 2.8 : 3.5, fill: tObj.color
+          }));
+        });
+
+        g.addEventListener('click', () => {
+          state.selectedNodeId = state.selectedNodeId === node.id ? null : node.id;
+          renderOntologySVG();
+          renderInspector(state.selectedNodeId);
+        });
+
+        gNodes.appendChild(g);
+      });
+      svgEl.appendChild(gNodes);
+    }
+
+    function renderInspector(nodeId) {
+      const drawer = document.getElementById('inspector-drawer');
+      if (!nodeId) {
+        if (state.themeFilter !== 'ALL') {
+          const theme = THEMES.find(t => t.id === state.themeFilter);
+          if (theme) {
+            const coveredNodes = NODES.filter(n => n.themes.includes(theme.id));
+            const regionHtml = Object.entries(theme.regions).map(([reg, desc]) => `
+              <div class="region-box">
+                <strong>${reg}</strong>
+                ${desc}
+              </div>
+            `).join('');
+            const entitiesHtml = coveredNodes.map(n => {
+              const layerObj = LAYERS.find(l => l.id === n.layer);
+              const note = MATRIX_DATA[n.id] && MATRIX_DATA[n.id][theme.id] ? MATRIX_DATA[n.id][theme.id][1] : '';
+              return `
+                <div class="conn-item" onclick="jumpToNode('${n.id}')">
+                  <span class="conn-type" style="color:${layerObj.color}">${n.jurisdiction}</span>
+                  <span class="conn-target">${n.name}</span>
+                  <div class="conn-desc">${note}</div>
+                </div>
+              `;
+            }).join('');
+
+            drawer.innerHTML = `
+              <div class="badge-row">
+                <span class="badge" style="background:${theme.color}; color:#ffffff; border-color:${theme.color};">${theme.id}</span>
+                <span class="badge">Theme Spotlight</span>
+                <span class="badge">${coveredNodes.length} / ${NODES.length} Entities</span>
+              </div>
+              <h3 class="inspector-title">${theme.title}</h3>
+              <p class="inspector-summary">${theme.pattern}</p>
+
+              <div class="inspector-section">
+                <h4>Regional &amp; Global Implementation</h4>
+                <div class="region-grid">${regionHtml}</div>
+              </div>
+
+              <div class="inspector-section">
+                <h4>Covered Frameworks, Laws &amp; Tools (${coveredNodes.length}) — Click to Inspect</h4>
+                <div class="conn-list">${entitiesHtml}</div>
+              </div>
+            `;
+            return;
+          }
+        }
+        drawer.innerHTML = `
+          <div class="inspector-empty">
+            <h3>Interactive Ontology Inspector</h3>
+            <p style="font-size:0.85rem; margin-bottom:1rem;">Click any framework, law, or tool node on the left to inspect its 2026 provisions, covered themes, and semantic relationships.</p>
+            <p style="font-size:0.78rem;">Tip: Hover over any connecting arrow to read the relationship description, or use the Theme Spotlight pills above.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const node = NODES.find(n => n.id === nodeId);
+      const layerObj = LAYERS.find(l => l.id === node.layer);
+      const outgoing = EDGES.filter(e => e.source === nodeId);
+      const incoming = EDGES.filter(e => e.target === nodeId);
+
+      const themeBadges = node.themes.map(tid => {
+        const t = THEMES.find(x => x.id === tid);
+        return `<button class="pill" style="border-color:${t.color};" onclick="spotlightTheme('${t.id}')"><span class="pill-dot" style="background:${t.color}"></span>${t.id}: ${t.short}</button>`;
+      }).join('');
+
+      const renderConn = (edge, isOut) => {
+        const otherId = isOut ? edge.target : edge.source;
+        const other = NODES.find(n => n.id === otherId);
+        const meta = REL_META[edge.type];
+        return `
+          <div class="conn-item" onclick="jumpToNode('${other.id}')">
+            <span class="conn-type" style="color:${meta.color}">${isOut ? '→ ' : '← '}${meta.label}</span>
+            <span class="conn-target">${other.name}</span>
+            <div class="conn-desc">${edge.desc}</div>
+          </div>
+        `;
+      };
+
+      drawer.innerHTML = `
+        <div class="badge-row">
+          <span class="badge" style="color:${layerObj.color}; border-color:${layerObj.color}">${node.jurisdiction}</span>
+          <span class="badge">${node.bindingLabel}</span>
+        </div>
+        <h3 class="inspector-title">${node.name}</h3>
+        <div style="font-size:0.76rem; color:${layerObj.color}; font-weight:700; margin-bottom:0.6rem;">${layerObj.label}</div>
+        <p class="inspector-summary">${node.summary}</p>
+
+        <div class="inspector-section">
+          <h4>Covered Themes (${node.themes.length}) — Click to Spotlight</h4>
+          <div class="badge-row">${themeBadges}</div>
+        </div>
+
+        <div class="inspector-section">
+          <h4>Outgoing Connections (${outgoing.length})</h4>
+          <div class="conn-list">
+            ${outgoing.length ? outgoing.map(e => renderConn(e, true)).join('') : '<span style="font-size:0.78rem; color:var(--text-muted);">No outgoing links</span>'}
+          </div>
+        </div>
+
+        <div class="inspector-section">
+          <h4>Incoming Connections (${incoming.length})</h4>
+          <div class="conn-list">
+            ${incoming.length ? incoming.map(e => renderConn(e, false)).join('') : '<span style="font-size:0.78rem; color:var(--text-muted);">No incoming links</span>'}
+          </div>
+        </div>
+      `;
+    }
+
+    window.jumpToNode = function(id) {
+      state.selectedNodeId = id;
+      renderOntologySVG();
+      renderInspector(id);
+    };
+
+    window.spotlightTheme = function(tid) {
+      state.themeFilter = tid;
+      state.selectedNodeId = null;
+      themeFilterContainer.querySelectorAll('[data-theme-filter]').forEach(b => b.classList.toggle('active', b.dataset.themeFilter === tid));
+      switchView('explorer');
+      renderInspector(null);
+    };
+
+    /* ==========================================================================
+       5. VIEW 2: 7 CORE THEMES
+       ========================================================================== */
+    function renderThemesView() {
+      const grid = document.getElementById('themes-grid');
+      grid.innerHTML = THEMES.map(t => {
+        const count = NODES.filter(n => n.themes.includes(t.id)).length;
+        const regionHtml = Object.entries(t.regions).map(([reg, desc]) => `
+          <div class="region-box">
+            <strong>${reg}</strong>
+            ${desc}
+          </div>
+        `).join('');
+        return `
+          <article class="theme-card">
+            <div class="theme-card-top">
+              <span class="theme-id-badge" style="background:${t.color}">${t.id}</span>
+              <span class="theme-coverage">${count} / ${NODES.length} Entities</span>
+            </div>
+            <h3>${t.title}</h3>
+            <p class="theme-pattern">${t.pattern}</p>
+            <div class="region-grid">${regionHtml}</div>
+            <button class="btn-primary" onclick="spotlightTheme('${t.id}')">Spotlight ${t.id} in Ontology Explorer →</button>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /* ==========================================================================
+       6. VIEW 3: CROSSWALK MATRIX
+       ========================================================================== */
+    const HEAT_LABELS = ['—', 'Align', 'Control', 'Core'];
+
+    function renderMatrix() {
+      const bindFilter = document.getElementById('matrix-filter-binding').value;
+      const layerFilter = document.getElementById('matrix-filter-layer').value;
+      const table = document.getElementById('matrix-table');
+
+      const filtered = NODES.filter(n => {
+        const bOk = bindFilter === 'ALL' || n.binding === bindFilter;
+        const lOk = layerFilter === 'ALL' || n.layer === layerFilter;
+        return bOk && lOk;
+      });
+
+      let html = `
+        <thead>
+          <tr>
+            <th style="min-width:240px;">Framework / Law / Tool</th>
+            <th>Status</th>
+            ${THEMES.map(t => `<th class="theme-col" title="${t.title}"><span style="color:${t.color}">${t.id}</span><br>${t.short.split(' ')[0]}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+      `;
+
+      filtered.forEach(n => {
+        const rowData = MATRIX_DATA[n.id];
+        html += `
+          <tr>
+            <td><strong>${n.shortName}</strong><br><span style="font-size:0.72rem; color:var(--text-muted);">${n.jurisdiction}</span></td>
+            <td><span class="badge">${n.bindingLabel}</span></td>
+            ${THEMES.map(t => {
+              const [lvl, note] = rowData[t.id];
+              return `<td class="matrix-cell heat-${lvl}" onclick="inspectCell('${n.id}','${t.id}')">${HEAT_LABELS[lvl]}</td>`;
+            }).join('')}
+          </tr>
+        `;
+      });
+
+      html += '</tbody>';
+      table.innerHTML = html;
+    }
+
+    window.inspectCell = function(nodeId, themeId) {
+      const n = NODES.find(x => x.id === nodeId);
+      const t = THEMES.find(x => x.id === themeId);
+      const [lvl, note] = MATRIX_DATA[nodeId][themeId];
+      const lvlNames = ['Indirect / None', 'High-Level Alignment', 'Explicit Control / Guidance', 'Core Mandate / Primary Focus'];
+      document.getElementById('matrix-detail-bar').innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:0.5rem; margin-bottom:0.35rem;">
+          <strong>${n.name}</strong>
+          <span style="color:var(--text-muted);">&times;</span>
+          <span class="badge" style="color:${t.color}; border-color:${t.color}">${t.id}: ${t.title}</span>
+          <span class="badge heat-${lvl}">${lvlNames[lvl]}</span>
+        </div>
+        <div style="font-size:0.9rem; color:var(--text-secondary);">${note}</div>
+      `;
+    };
+
+    document.getElementById('matrix-filter-binding').addEventListener('change', renderMatrix);
+    document.getElementById('matrix-filter-layer').addEventListener('change', renderMatrix);
+
+    /* ==========================================================================
+       7. VIEW 4: GUIDED 6-SLIDE EXECUTIVE PRESENTATION
+       ========================================================================== */
+    const SLIDES = [
+      {
+        kicker: 'Slide 1 of 6 &bull; Executive Overview',
+        title: 'The 2026 Global AI Governance Landscape',
+        lead: 'By December 2026, AI safety and security have matured from aspirational principles into a multi-layered global stack spanning binding statutes, national evaluation institutes, and executable red-team tools.',
+        body: `
+          <div class="slide-grid-4">
+            <div class="stat-card">
+              <div class="stat-num">3</div>
+              <div class="stat-label">Binding Regimes Active</div>
+              <div class="stat-desc">EU AI Act, Council of Europe Treaty (EU ratified May 2026), and South Korea AI Basic Act (Jan 2026).</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">£120M+</div>
+              <div class="stat-label">National Eval Capacity</div>
+              <div class="stat-desc">UK AISI Budget 2026 expansion alongside US NIST CAISI and China TC260 Framework 3.0.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">139</div>
+              <div class="stat-label">Agentic Attack Techniques</div>
+              <div class="stat-desc">MITRE ATLAS v2026.10 now treats autonomous AI agents (memory &amp; MCP) as the #1 attack surface.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num">5</div>
+              <div class="stat-label">Late-2026 US Federal Bills</div>
+              <div class="stat-desc">American AI Security, MONITOR, TRACE, AI INSIGHT, and RSI Safety Acts targeting frontier &amp; agentic risks.</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: 'Slide 2 of 6 &bull; Classification Taxonomy',
+        title: 'Four Ontological Layers: Normative to Executable',
+        lead: 'Understanding global AI governance requires separating normative intent from binding law, management standards, and hands-on testing tools.',
+        body: `
+          <div class="slide-grid-2">
+            <div class="stat-card" style="border-left:4px solid var(--layer-normative)">
+              <div class="stat-label" style="color:var(--layer-normative)">Tier A: Normative &amp; Scientific Anchors</div>
+              <div class="stat-desc">
+                <ul class="tier-bullet-list">
+                  <li>International AI Safety Report 2026 (Bengio)</li>
+                  <li>King Charles III's Dumfries House Principles ("Machina Carta")</li>
+                  <li>Manchester Compact &amp; Hoover Blueprint</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid var(--layer-legal)">
+              <div class="stat-label" style="color:var(--layer-legal)">Tier B: Binding Laws &amp; Treaties</div>
+              <div class="stat-desc">
+                <ul class="tier-bullet-list">
+                  <li>EU AI Act &amp; GPAI Code</li>
+                  <li>Council of Europe Framework Convention</li>
+                  <li>South Korea AI Basic Act</li>
+                  <li>Pending US Congressional bills</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid var(--layer-standards)">
+              <div class="stat-label" style="color:var(--layer-standards)">Tier C: Governance &amp; Technical Standards</div>
+              <div class="stat-desc">
+                <ul class="tier-bullet-list">
+                  <li>UK AISI Dec 2026 Best Practices</li>
+                  <li>US NIST Stack (CAISI, AI RMF, IR 8605)</li>
+                  <li>NIST Superintelligence Draft Framework</li>
+                  <li>China TC260 3.0</li>
+                  <li>ISO/IEC 42001</li>
+                  <li>Japan Business Guidelines v1.2</li>
+                </ul>
+              </div>
+            </div>
+            <div class="stat-card" style="border-left:4px solid var(--layer-tools)">
+              <div class="stat-label" style="color:var(--layer-tools)">Tier D: Operational Tools &amp; Taxonomies</div>
+              <div class="stat-desc">
+                <ul class="tier-bullet-list">
+                  <li>UK AISI Inspect (inspect-ai)</li>
+                  <li>MITRE ATLAS &amp; OWASP GenAI/Agentic Top 10</li>
+                  <li>Singapore AI Verify &amp; Project Moonshot</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: 'Slide 3 of 6 &bull; Global Convergence',
+        title: 'The 7 Convergent Global Themes',
+        lead: 'Despite geopolitical differences between Brussels, Washington, London, Beijing, and Seoul, seven universal governance themes recur across almost every major framework.',
+        body: `
+          <div class="slide-grid-2">
+            <div class="stat-card">
+              <div class="stat-label">Governance &amp; Oversight (T1, T3, T6)</div>
+              <div class="stat-desc"><strong>T1:</strong> Risk-Tiered &amp; Lifecycle Governance<br><strong>T3:</strong> Human Oversight, Named Owners &amp; Kill Switches<br><strong>T6:</strong> Human Rights, Democratic Integrity &amp; Equity</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Security, Proof &amp; Diplomacy (T2, T4, T5, T7)</div>
+              <div class="stat-desc"><strong>T2:</strong> Frontier &amp; Agentic AI Security Controls<br><strong>T4:</strong> Independent Verification &amp; Tamper-Evident Audits<br><strong>T5:</strong> Transparency, Provenance &amp; R&amp;D Disclosure<br><strong>T7:</strong> Cross-Border Interoperability &amp; Diplomacy</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: 'Slide 4 of 6 &bull; Semantic Flow',
+        title: 'Ontological Flow: How Principles Become Executable Controls',
+        lead: 'In 2026, no single document operates in isolation. Governance flows downward through typed semantic relationships and upward through technical verification.',
+        body: `
+          <div class="slide-grid-2">
+            <div class="stat-card">
+              <div class="stat-label" style="color:var(--rel-inf)">1. INFORMS &amp; MANDATES</div>
+              <div class="stat-desc">Scientific consensus (Intl AI Safety Report 2026) and royal/diplomatic charters (Dumfries House Principles) inform statutory thresholds in the EU AI Act and US MONITOR/AI Security Acts.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label" style="color:var(--rel-op)">2. OPERATIONALIZES &amp; VERIFIES</div>
+              <div class="stat-desc">ISO/IEC 42001 and NIST AI RMF translate statutes into enterprise controls, while UK AISI Inspect, MITRE ATLAS, and Singapore Moonshot execute sandboxed tests to verify compliance.</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: 'Slide 5 of 6 &bull; The 2026 Inflection Point',
+        title: 'Agentic AI & Kill-Switch Convergence',
+        lead: 'The defining shift of late 2026 is the move from static chatbot moderation to controlling autonomous AI agents capable of calling tools, modifying code, and operating continuously.',
+        body: `
+          <div class="slide-grid-4">
+            <div class="stat-card">
+              <div class="stat-label">China TC260 3.0</div>
+              <div class="stat-desc">Unique agent IDs, least-privilege permissions, abnormal tool-call blocking, and pre-documented kill switches.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">MITRE &amp; OWASP 2026</div>
+              <div class="stat-desc">139 ATLAS agentic techniques covering memory poisoning and MCP exploits, paired with OWASP Agentic Top 10.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">UK AISI (Dec 2026)</div>
+              <div class="stat-desc">Best practices for monitoring deceptive actions and R&amp;D automation velocity, backed by Inspect sandboxes.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">US Congress &amp; NIST</div>
+              <div class="stat-desc">MONITOR Act kill-switch proposals, CISA agent attribution bills, and NIST 2027 agentic control overlays.</div>
+            </div>
+          </div>
+        `
+      },
+      {
+        kicker: 'Slide 6 of 6 &bull; Actionable Strategy',
+        title: 'Practical Enterprise Blueprint for 2027',
+        lead: 'Organizations operating across borders can satisfy 90%+ of global regulatory expectations by pairing four interoperable pillars.',
+        body: `
+          <div class="slide-grid-4">
+            <div class="stat-card">
+              <div class="stat-num" style="font-size:1.25rem;">1. ISO/IEC 42001</div>
+              <div class="stat-label">Audit Backbone</div>
+              <div class="stat-desc">Establish certifiable AIMS governance, named senior owners, and supplier/model versioning trails.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" style="font-size:1.25rem;">2. NIST AI RMF</div>
+              <div class="stat-label">Risk Lifecycle</div>
+              <div class="stat-desc">Map and measure predictive, generative, and agentic risks using IR 8605 security/privacy overlays.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" style="font-size:1.25rem;">3. MITRE &amp; OWASP</div>
+              <div class="stat-label">Threat Modeling</div>
+              <div class="stat-desc">Harden agent tool-calls, MCP servers, and prompt boundaries against the 2026 Agentic Top 10.</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" style="font-size:1.25rem;">4. AISI Inspect</div>
+              <div class="stat-label">Continuous Proof</div>
+              <div class="stat-desc">Run automated, sandboxed pre-release evaluations with tamper-evident logs for EU/US/APAC regulators.</div>
+            </div>
+          </div>
+        `
+      }
+    ];
+
+    function renderSlide() {
+      const s = SLIDES[state.slideIndex];
+      document.getElementById('slide-stage').innerHTML = `
+        <div class="slide-kicker">${s.kicker}</div>
+        <h2 class="slide-title">${s.title}</h2>
+        <p class="slide-lead">${s.lead}</p>
+        ${s.body}
+      `;
+      document.getElementById('slide-counter').textContent = `${state.slideIndex + 1} / ${SLIDES.length}`;
+      const dots = document.getElementById('slide-dots');
+      dots.innerHTML = SLIDES.map((_, i) => `
+        <button class="slide-dot ${i === state.slideIndex ? 'active' : ''}" onclick="goToSlide(${i})" aria-label="Slide ${i + 1}"></button>
+      `).join('');
+    }
+
+    window.goToSlide = function(idx) {
+      state.slideIndex = (idx + SLIDES.length) % SLIDES.length;
+      renderSlide();
+    };
+
+    document.getElementById('slide-prev').addEventListener('click', () => goToSlide(state.slideIndex - 1));
+    document.getElementById('slide-next').addEventListener('click', () => goToSlide(state.slideIndex + 1));
+
+    document.addEventListener('keydown', e => {
+      if (state.activeView !== 'presentation') return;
+      if (e.key === 'ArrowRight') goToSlide(state.slideIndex + 1);
+      if (e.key === 'ArrowLeft') goToSlide(state.slideIndex - 1);
+    });
+
+    /* ==========================================================================
+       8. INITIALIZE APPLICATION
+       ========================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderOntologySVG();
+      renderThemesView();
+      renderMatrix();
+      renderSlide();
+    });
+  </script>
+</body>
+</html>
